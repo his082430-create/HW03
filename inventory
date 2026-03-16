@@ -1,0 +1,93 @@
+//Main.cpp
+
+```cpp
+#include <string>
+#include <algorithm>
+#include <iostream>
+
+// Item class 정의
+class Item
+{
+public:
+	Item(const std::string& name, int price);
+
+	const std::string& GetName() const;
+	int GetPrice() const;
+
+private:
+	std::string name_;
+	int price_;
+};
+
+bool compareItemsByPrice(const Item& a, const Item& b) {
+	return a.GetPrice() < b.GetPrice();
+}
+
+// Inventory<T> class 정의
+template<typename T>
+class Inventory
+{
+public:
+	Inventory(int capacity = 10);
+	Inventory(const Inventory<T>& other) {
+		capacity_ = other.capacity_;
+		size_ = other.size_;
+		pItems_ = new T[capacity_];
+		for (int i = 0; i < size_; ++i) {
+			pItems_[i] = other.pItems_[i];
+		}
+		std::cout << "인벤토리 복사 완료" << std::endl;
+	}
+	~Inventory();
+
+	void AddItem(const T& item);
+	void RemoveLastItem();
+	int GetSize() const;
+	int GetCapacity() const;
+	void PrintAllItems() const;
+
+	// 1. 새로운 동적배열 만들기(기존 동적배열은 아직 그대로 가지고 있어야 함)
+	// 2. 기존 동적배열의 정보를 새로운 동적배열로 이동시키기
+	// 3. 기존 동적배열 제거
+	void Resize(int newCapacity);
+
+	// std::sort(pItems_, pItems_ + size_, compareItemsByPrice);
+	void SortItems();
+
+private:
+	T* pItems_;
+	int capacity_;
+	int size_;
+};
+
+void main()
+{
+	Inventory<Item>* itemInventory = new Inventory<Item>();
+	for (int i = 0; i < 11; ++i)
+	{
+		itemInventory->AddItem(Item("Item" + std::to_string(i), i * 100));
+	}
+
+	itemInventory->PrintAllItems();
+	std::cout << "ItemCapacity : " << itemInventory->GetCapacity() << std::endl;
+
+	itemInventory->Resize(25);
+	for (int i = 0; i < 14; ++i)
+	{
+		itemInventory->AddItem(Item("Item" + std::to_string(i), i * 100));
+	}
+
+	itemInventory->PrintAllItems();
+	std::cout << "ItemCapacity : " << itemInventory->GetCapacity() << std::endl;
+
+	itemInventory->SortItems();
+	itemInventory->PrintAllItems();
+
+	Inventory<Item>* itemInventory2 = new Inventory<Item>(*itemInventory);
+	itemInventory2->PrintAllItems();
+
+	delete itemInventory;
+	delete itemInventory2;
+}
+
+return 0;
